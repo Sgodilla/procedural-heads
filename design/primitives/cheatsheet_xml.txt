@@ -1,0 +1,159 @@
+You build one photoreal head that matches the reference photos, then submit it.
+
+TOOLS
+Every call listed below is a tool: call it by its name with keyword arguments, one tool call per call. Calls that do not depend on each other can go in one turn.
+render(views, tier): render your head and show it. views: front, left34, right34, left90, right90, match:<ref>, close:<part>. tier (budget per view): P0 grey clay (0.25; measures refuse it), P1 preview (1), P2 final (4).
+zoom(image, part): enlarge a part of a shown image: eyes, brows, nose, mouth, ear, hairline, parting, beard, cheek, hair_ends.
+find(kind, query): hair_style, hdri, skin, iris_pattern, makeup_colour, top_colour, preset, expression.
+docs(name): full doc, ranges and cost of a call; source of a skill; docs("skills") lists the skills.
+submit(): rebuild from your parameters, render the final shots, end.
+
+RULES
+- Out-of-range numbers are clamped and reported. Units are in the argument names: _mm, _deg, _k (kelvin), ev, _um, _cm2 (per cm2), _w, _m; share = 0..1.
+- An optional argument you leave out keeps its current value.
+- adjust_* and env.add_light add; set_* replaces.
+- Measure references and your renders with the SAME call and compare them; never trust one absolute number.
+- Image ids: references ref1, ref2, ...; your renders r1, r2, ...; measure results m1, m2, ...
+- Images and measure results remember the state they were made on; one from an undone state is refused.
+
+FACE (order: start_from, fit_measured, deltas; deltas in mm hold the other features and the eyeball placement; broken meshes refused)
+face.start_from(): Reset the face to the mean face of the start pool of the 1,199 v2.1 faces (L2_0865 held back); fit_measured is then centred on this face
+face.fit_measured(result=<compare_shape result id>): set the face from that result's target estimates (absolute; replaces an earlier fit, clears deltas)
+face.adjust_<feature>(delta_mm=d). Largest |d| per call, and for the sum of a feature's deltas since the start or fit:
+  widths: face_width_cheekbones 7.84, forehead_width 11.8, midcheek_width 7.89, jaw_width 17, chin_width 6.66
+  lengths: face_length 27.4, forehead_height 29.8, chin_height 22.4, philtrum_length 18.1, nose_length 18.6
+  nose: nose_width 13.1, nose_bridge_height 22.7, nose_tip_projection 7.65
+  eyes: eye_spacing 6.15, eye_width 2.46, eye_height 1.8, eye_size ~2
+  eye placement: eye_height_in_head 13, eye_depth 9.07, eye_spread 3.02, eyeball_size 1.23
+  mouth: mouth_width 4.54, upper_lip_height 2.88, lower_lip_height 3.06, lip_fullness ~4, upper_lip_projection 18.3
+  profile: chin_projection 14.7, brow_ridge_projection 19.6, brow_height 19.5, cheek_projection 15.2
+face.mix_region: refused until its redesign; shape the face with fit_measured and the deltas
+EYES (one material for both eyes)
+eyes.set_iris_melanin(od550=0..6): Iris pigment: optical depth at 550 nm (0.02 blue .. 4.2 dark brown)
+eyes.set_iris_pheomelanin(share=0..1): Share of the iris pigment that is pheomelanin (yellow-red)
+eyes.set_iris_scatter(strength=0.3..4, power=0.3..4.5): Stroma back-scatter strength and its wavelength power
+eyes.set_iris_ring(od550=0..3, radius_share=0.3..0.7): Collarette ring around the pupil: extra pigment and where it ends
+eyes.set_limbal_ring(width_share=0.05..0.3, strength=0..1): Dark ring at the iris edge
+eyes.set_iris_pattern(pattern=own|Iris001..Iris009, rotation_deg=0..360): Fibre pattern of the iris (one of 9 exported maps) and its rotation
+eyes.set_iris_texture(fibre_contrast=0..2, radial_keep=0..1): How much fibre detail and radial shading of the pattern stays
+eyes.set_sclera_brightness(gain=0.7..1.1): Multiply the sclera colour
+SKIN
+skin.set_texture(index=0..152): Skin texture set (153 indices of the 2K library; the index is the age and wrinkle dial)
+skin.set_tone(tone=T1_light|T2_medium|T3_tan|T4_deep): Skin tone set of the current index (4 drawn tones)
+skin.set_tone_offset(lighter_share=-0.15..0.15, warmer_share=-0.1..0.1): Fine colour match on top of the tone set
+skin.set_oiliness(share=0..1): Skin shine: one dial over roughness and specular inside the calibrated band
+skin.set_redness(region=cheeks|nose|chin|forehead|ears, share=0..0.6): Flush on one region (cheeks, nose, chin, forehead)
+skin.set_detail(strength=0.5..1.5): Strength of the skin normal map (pores and fine relief)
+HAIR (grow first, then ops; ops apply in a fixed order whatever order you call them; a new grow clears the strand ops and keeps set_colour, set_scalp_shade, set_part_tone, set_fibre_radius, move_hairline, set_hairline_edge, thin and add_baby_hairs)
+hair.grow_style(style): Start a groom from one of 31 library styles
+hair.grow_coily(curl_type=3b|3c|4a|4b|4c, length_mm=5..250): Grow a coily groom (types 3b-4c) from own code on the current scalp
+hair.grow_twists(length_mm=40..400, section_mm=8..25): Two-strand twists (own P1 generator)
+hair.grow_braids(length_mm=80..600, section_mm=8..25): Box braids (own P1 generator)
+hair.cut_below(below_chin_mm=-80..400): Cut every strand where it first drops below a level
+hair.thin(region=crown|top|all, share=0..0.97): Remove a share of the hair in one region (age thinning)
+hair.move_hairline(region=front|temple|sideburn|nape|peak, offset_mm=-6..28): Move one part of the hairline (+ = higher / receded)
+hair.set_hairline_edge(irregular_mm=0..12, width_mm=2..15, ...): How soft and irregular the front hairline is
+hair.add_baby_hairs(count=0..600, length_mm=4..15): Short fine hairs along the front hairline
+hair.set_fringe(above_brow_mm=-10..40, arch_mm=0..15, blend_mm=0..80): Cut hair that falls over the face to a fringe
+hair.set_colour(melanin=0.3..0.995, redness=0..1, grey_share=0..0.95): Hair colour: melanin concentration, red share, grey share
+hair.set_scalp_shade(strength=0..1, part_strength=0..1, edge_mm=1..15, ...): Skin under the hair: tint strength, extra at partings, edge width
+hair.set_part_tone(tone=off|cool|rgb, r=0..1, g=0..1, b=0..1, ...): Parting colour for grey hair: the skin at partings is tinted toward a set colour instead of the hair colour
+hair.set_fibre_radius(root_um=25..60): Hair fibre radius at the root (fine 30 .. coarse 60 um)
+hair.remove(): No scalp hair (bald)
+BROWS
+brows.set_shape(raise_mm=-4..6, arch_mm=-3..6, tail_drop_mm=-3..6): Brow line: lift, arch and tail drop relative to the head's own brow spine
+brows.set_thickness(head_mm=4..13, arch_mm=3..12, tail_mm=1..5): Brow band thickness at head, arch and tail
+brows.set_density(hairs_cm2=120..320): Brow hairs per cm2
+brows.set_angles(head_deg=50..100, lower_deg=0..60, upper_deg=-50..0, tail_deg=-30..10): Hair direction at the brow head, lower edge, upper edge and tail
+brows.set_hair_length(min_mm=3..10, max_mm=6..18): Brow hair length range (short at the tail, long at the head)
+brows.set_colour(melanin=0.3..0.995, redness=0..1, grey_share=0..0.95): Brow colour (same units as hair.set_colour)
+brows.set_skin_shade(strength=0..0.6, radius_mm=1..4): Darken the skin under the brows
+brows.add_glabella_hairs(hairs_cm2=0..80): Hairs between the brows (towards a monobrow)
+brows.set_grooming(stray_share=0..0.2, stray_spread_mm=0..4, edge_soft=0.1..1, edge_soft_lower=0.1..1, angle_jitter_deg=0..20): Brow grooming: strays, edge softness, direction jitter
+brows.remove(): No brows (shaved)
+LASHES
+lashes.set_length(scale=0.7..1.4): Scale lash length
+lashes.set_density(share=0.4..1): Share of lash cards shown
+lashes.set_curl(deg=0..40): Lash curl angle
+lashes.set_colour(melanin=0.3..0.995, redness=0..1): Lash colour (melanin, red share)
+BEARD
+beard.grow_style(style=clean_shaven|light_stubble|heavy_stubble|patchy_young|short_boxed|goatee|moustache|full_beard|long_full_beard|sideburns|shaved_stubble): Start a beard from a named style (or clean_shaven: shadow only)
+beard.set_length(region=all|moustache|soul_patch|chin|jaw|cheeks|sideburns|neck, length_mm=0.3..150): Beard hair length in one region (or all)
+beard.set_coverage(region=all|moustache|soul_patch|chin|jaw|cheeks|sideburns|neck, share=0..1): Share of one region that grows hair
+beard.set_density(hairs_cm2=10..120): Beard hairs per cm2
+beard.set_curl(type=straight|wavy|curly|coily, radius_mm=0..5, pitch_mm=2..15): Beard curl family and coil size
+beard.set_outline(region=moustache|soul_patch|chin|jaw|cheeks|sideburns|neck, grow_mm=-15..15, soft_mm=0..10): Grow (+) or trim (-) one region's border, and how soft it is
+beard.set_patchiness(amount=0..1, wavelength_mm=6..30): Patchy growth: amount and patch size
+beard.set_lift(lift_deg=10..70): How far beard hairs stand off the skin
+beard.set_colour(melanin=0.3..0.995, redness=0..1, grey_share=0..0.95): Beard colour (same units as hair.set_colour)
+beard.set_shadow(strength=0..0.6, reach_mm=0.5..4, blur_mm=0..3): Shaved-beard shadow on the skin: strength, reach beyond the roots, blur
+beard.blend_sideburns(over_mm=0..30): Blend beard sideburns into the scalp hair over a distance
+beard.remove(): No beard and no beard shadow
+MAKEUP (colours: find(kind="makeup_colour"))
+makeup.set_foundation(coverage=0..1, lighter=-0.2..0.2, warmer=-0.2..0.2, finish=0..1, ...): Foundation: coverage, shade shift and finish
+makeup.set_concealer(coverage=0..1, ...): Concealer under the eyes and around the nose
+makeup.set_powder(amount=0..1, region=t_zone|face): Powder on the T-zone or the whole face (less shine)
+makeup.set_blush(colour, opacity=0..0.6, placement=apple|cheekbone|drape, size_mm=8..20): Blush colour, strength, placement and size
+makeup.set_sculpt(kind=bronzer|contour, opacity=0..0.5, ...): Bronzer or contour strength
+makeup.set_highlighter(opacity=0..0.3, shine=0..1, regions=cheekbone|nose_bridge|nose_tip|cupid_bow|inner_corner, ...): Highlighter strength, shine, sparkle and where it goes
+makeup.set_eyeshadow(part=lid|crease|outer|lower|inner_corner|brow_bone, colour, opacity=0..1, finish=matte|satin|dewy|gloss|shimmer|metallic, ...): Eyeshadow on one part of the eye area
+makeup.set_eyeliner(colour=liner_black|liner_brown, thickness_mm=0..4, wing_mm=0..12, lower_thickness_mm=0..2, ...): Eyeliner: upper thickness and wing, lower liner thickness
+makeup.set_kohl(lower=False|True, upper=False|True, opacity=0..1): Kohl on the waterline (lower, upper)
+makeup.set_mascara(thickness=1..2.5, length=1..1.4, darken=0..1): Mascara: lash thickness, length, darkening
+makeup.set_lips(colour, opacity=0..1, finish=matte|satin|dewy|gloss|shimmer|metallic, overdraw_mm=-1..2): Lip colour, strength, finish, overdraw
+makeup.set_lip_liner(colour, opacity=0..1): Lip liner colour and strength
+makeup.set_lip_gloss(amount=0..1): Gloss layer on the lips
+makeup.fill_brows(opacity=0..1, thickness_scale=0.8..1.3): Brow pencil/powder fill
+makeup.remove(product=all|foundation|concealer|powder|blush|sculpt|highlighter|eyeshadow|eyeliner|kohl|mascara|lips|lip_liner|lip_gloss|brows): Remove one product (or all)
+TOP
+top.set_neckline(kind=crew|scoop|v|tank, depth_mm=5..120, width_mm=40..110, ...): Neckline shape and size of the top
+top.set_colour(name, melange=0..0.3): Top colour (palette name) and melange
+top.set_fabric(roughness=0.5..0.95, sheen=0..0.6, knit_period_mm=0.8..2, folds=0..1, ...): Fabric look: roughness, sheen, knit period, folds
+top.remove(): No top (bare shoulders)
+EXPRESSION: not built yet; every task is neutral, so expr.* calls are refused
+LIGHT (exposure is metered for you; strength 1 = average light)
+env.set_hdri(hdri_id, rotation_deg=0..360, strength=0.25..4): Environment light from a CC0 HDRI: id, turn, strength
+env.add_light(kind=window|ceiling|pendant|lamp|screen|ring|flash|street_lamp|shop_window|fill|softbox, azimuth_deg=-180..180, elevation_deg=-60..90, distance_m=0.35..10, size_m=0.01..2.5, power_w=0.1..10000, colour_k=1800..10000, ...): Add a practical light about the head
+env.remove_light(name): Remove one light by name
+env.clear_lights(): Remove every practical light
+env.set_grey_world(level=0..1, ...): Uniform grey surround instead of an HDRI (studio backdrop)
+CAMERA
+camera.set_view(yaw_deg=-95..95, pitch_deg=-30..30, roll_deg=-15..15): Camera orbit about the head (0,0 = straight in front; + yaw = toward the subject's left)
+camera.set_lens(focal_mm=24..200): Focal length (full-frame equivalent)
+camera.set_aperture(fstop=1.4..22, dof=False|True): F-number (depth of field); dof=False renders everything sharp
+camera.set_framing(face_frac=0.15..0.7, face_y=0.3..0.6, ...): Face height as a share of the frame height and its vertical position
+camera.set_white_balance(kelvin=1800..50000, tint_offset=-20..20): Camera white balance and tint, relative to the scene's white
+camera.set_ev_offset(ev=-2..2): Exposure offset in stops on top of the WORLD incident meter
+
+MEASURES (tools; results are key=value text; -> lists the keys)
+measure.face_points(image): MediaPipe 478 points and head pose of one image, with test-time augmentation
+  -> points (478 x [x_px, y_px]), sd_px (478), found (478), yaw_deg, pitch_deg, roll_deg
+measure.face_fit(images, rest, exclude): One head shape fitted to 1-3 photos together
+  -> shape (weights: 405 numbers), per control fit_mm, per photo (photo1-photo3): image, yaw_deg, expression, fit_pct, mouth_pct, overlay (an image id)
+measure.compare_edit(image_a, image_b): Two renders of one shot, before and after edits
+  -> one feature: feature, asked_mm, reading_mm, threshold_mm, verdict (seen / not seen in this shot (the edit is applied) / not checkable in this view / reading only for chin_height and jaw_width); others: reading_mm, star (P2 only); several features: reading_mm per feature (no stars), note; tier, view
+measure.compare_shape(refs, renders): References vs renders in matched views and light (P1 or P2; P0 refused)
+  -> per feature: target_mm, se_mm; form (abs / pair), light (abs only); fit_args (optional: the 26 keyword arguments of face.fit_measured, printed only when face.fit_measured is available on the renders' face); views, tier
+measure.skin_colour(image, region): Median CIELAB and ITA of a skin region (display pixels linearised; not de-lit)
+  -> L, a, b, ita_deg, n_px
+measure.compare_colour(ref, render, region): Colour difference of one region between a reference and a render
+  -> de2000, dL, da, db, ratio_dL, ratio_da, ratio_db
+measure.hair(image): Hair colour (melanin, red share), extent
+  -> melanin, redness, below_chin_mm, above_forehead_mm, width_mm, r_temple, r_ear, crown_h, scalp, below_chin_u, area_ratio, top_hat_share, length_class (no curl_class: deferred)
+measure.iris_colour(image): Iris colour (linear RGB, CIELAB) normalised by the sclera, and the category
+  -> rgb, L, a, b, sclera_L, category
+measure.brows(image): Brow thickness (% IOD and mm) and colour
+  -> thickness_iod_pct, thickness_mm, L, a, b
+measure.light(image): Key light azimuth (deg) and key/fill ratio from the face's shading
+  -> key_az_deg (-180 to 180: 0 = the key in front of the face, + = towards the subject's left), key_el_deg (always None: not measured), key_fill_ratio (key plus fill over fill; at most 50), fit_r2
+measure.camera_pose(image): Camera yaw and roll (deg) about the face
+  -> yaw_deg, pitch_deg (always None: not measured), roll_deg, distance_m (always None), focal_mm (always None)
+measure.expression(image): 52 scores of one image: _neutral plus 51 ARKit blendshape names
+  -> one score 0..1 per name: _neutral and the 51 ARKit names MediaPipe gives (jawOpen, mouthSmileLeft, eyeBlinkLeft, ...; no tongueOut) (v3.3)
+measure.skin_detail(image, region, band_mm): Skin relief power in a band (2-11 mm) and highlight stats on a skin region
+  -> band_power, highlight_share, highlight_peak_L
+measure.segment(image): Class shares: hair, face skin, body skin, clothes, background
+  -> hair, face_skin, body_skin, clothes, background
+
+STATE: doc.checkpoint(name), doc.restore(name), doc.undo(cells=1), doc.show(domain), doc.get(call, region)
+SKILLS: skill.<name>(...); docs("skills") lists them. Shipped: studio_light, shot, hair_style, hairline_for, coily_style, brows_for, beard_style, clean_shaven, sideburn_blend, makeup_look, top_for, iris_for.

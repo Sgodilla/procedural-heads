@@ -1,0 +1,12 @@
+{
+ "constants": {
+  "k: camera.view": 2.0,
+  "k: env.rotation": 2.0,
+  "k: eyes.sclera": 2.0,
+  "k: face.adjust": 1.0,
+  "k: skin.tone_offset": 2.0
+ },
+ "registered_utc": "2026-11-21",
+ "source": "R2h-real dev analysis 21 Nov 2026 (face multiplier only; the other four as PREREG_R3a section 0 pin 3)",
+ "what": "oracle_r2 registered C5 gate multipliers K for R3a"
+}
