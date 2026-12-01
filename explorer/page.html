@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic Data Explorer</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header id="top">
+  <a class="brand" href="#/"><b>Synthetic Data Explorer</b><span id="dsname">loading the run</span></a>
+  <nav id="nav" aria-label="Views">
+    <a href="#/" data-v="faces">Faces</a>
+    <a href="#/varies" data-v="varies">What varies</a>
+    <a href="#/example" data-v="example">One example</a>
+    <a href="#/run" data-v="run">Run</a>
+  </nav>
+  <select id="dspick" hidden aria-label="Which run to show" title="Which run to show"></select>
+  <a id="strip" href="#/run" title="Open the run view"></a>
+</header>
+<main>
+  <section id="v-faces">
+    <div class="intro">
+      <div>
+        <h1>Worked examples that teach a model to build a human head by writing code.</h1>
+        <p id="introp"></p>
+      </div>
+      <div class="tally" id="tally"></div>
+    </div>
+    <div class="tools" id="tools">
+      <label class="search"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search the examples" aria-label="Search the examples"><kbd>/</kbd></label>
+      <span class="seg" id="fgroup" role="group" aria-label="Kind of task"></span>
+      <span class="seg" id="fstatus" role="group" aria-label="Kept or dropped"></span>
+      <span class="right">
+        <span class="lab">Picture</span>
+        <span class="seg" id="fshow" role="group" aria-label="Which picture to show">
+          <button data-show="photo" title="The person in their own light and place">Scene photo</button>
+          <button data-show="shot" title="The standard shot taken after the code ran">Check shot</button>
+        </span>
+        <span class="seg" id="fsize" role="group" aria-label="Tile size">
+          <button data-size="140" title="Small tiles">S</button><button data-size="190" title="Medium tiles">M</button><button data-size="270" title="Large tiles">L</button>
+        </span>
+      </span>
+      <div class="facetbar" id="facetbar"></div>
+      <div class="row2" id="row2"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="grid" id="grid" role="list"></div>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+
+  <section id="v-varies" hidden></section>
+
+  <section id="v-example" hidden>
+    <div class="ex-head">
+      <div>
+        <div class="meta" id="exmeta"></div>
+        <h1 id="extitle"></h1>
+      </div>
+      <div class="ctl">
+        <span class="seg" id="exmode" role="group" aria-label="How to read this example">
+          <button data-mode="story" title="Step by step, with pictures (R switches)">Story</button>
+          <button data-mode="raw" title="The example as one text, in training order (R switches)">Raw training text</button>
+        </span>
+        <button class="icon" id="exprev" title="Previous example ( [ )" aria-label="Previous example">&#8249;</button>
+        <button class="icon" id="exnext" title="Next example ( ] )" aria-label="Next example">&#8250;</button>
+      </div>
+    </div>
+    <div class="ex-body">
+      <aside class="stage" id="stage">
+        <div class="tabs">
+          <span class="seg" id="stmode" role="group" aria-label="Picture view">
+            <button data-st="side" title="Key 1">Side by side</button>
+            <button data-st="slider" title="Key 2">Slider</button>
+            <button data-st="three" title="Key 3">3D shape</button>
+          </span>
+        </div>
+        <div id="st-side">
+          <div class="pair">
+            <div class="slot"><img id="imgL" alt=""><span class="tag" id="tagL"></span><div class="msg" id="msgL"></div></div>
+            <div class="slot"><img id="imgR" alt=""><span class="tag" id="tagR"></span><div class="msg" id="msgR"></div></div>
+          </div>
+        </div>
+        <div id="st-slider" hidden>
+          <div class="slider" id="slider"><img id="slB" alt=""><img id="slA" alt=""><span class="tag" id="slAt"></span><span class="tag r" id="slBt"></span><div class="hdl" id="slH"></div></div>
+          <div class="ctlrow" id="slctl"></div>
+        </div>
+        <div id="st-three" hidden>
+          <div class="glctl" id="glctl"></div>
+          <div class="gl"><canvas id="gl"></canvas><div class="msg" id="glmsg"></div><div class="ramp" id="glramp" hidden><span id="glmax"></span><i></i></div></div>
+          <p class="glread" id="glread" hidden></p>
+        </div>
+        <p class="note" id="stnote"></p>
+        <p class="stfault" id="stfault" hidden>The scene photo of this example has a visible rendering fault: a colour test found green or teal patches on the face. The renderer is being looked at.</p>
+        <div class="film" id="film"></div>
+        <div class="sofar" id="sofar" hidden></div>
+      </aside>
+      <div class="story" id="story"></div>
+    </div>
+  </section>
+
+  <section id="v-run" hidden></section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

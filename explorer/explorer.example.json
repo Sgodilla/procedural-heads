@@ -1,0 +1,17 @@
+{
+ "schema": "chargen-explorer/1",
+ "title": "Synthetic Data Explorer",
+ "port": 6480,
+ "cache_root": "/data/chargen_data/explorer/cache",
+ "numbers_url": "",
+ "thumb_python": "~/venvs/chargen-model/bin/python",
+ "datasets": [
+  {
+   "name": "Example data run",
+   "state_root": "~/.local/state/chargen/example_ds",
+   "dataset_root": "/data/chargen_data/runs/example/ds",
+   "job_folders": [],
+   "job_roots": ["/data/chargen_data/runs/example/jobs"]
+  }
+ ]
+}

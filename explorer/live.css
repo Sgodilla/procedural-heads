@@ -1,0 +1,210 @@
+/* Synthetic Data Explorer, the Live page: what the data run and the training are doing now. Same dark contact-sheet
+   look as the sets (app.css tokens). Pictures first; numbers in support. */
+.livelink { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; font-size: 15px; font-weight: 600; color: var(--tx2); border: 1px solid var(--line2); border-radius: 2px; white-space: nowrap; }
+.livelink:hover { color: var(--tx); border-color: var(--tx3); }
+.livelink.on { background: var(--mark); color: #111; border-color: var(--mark); }
+.livelink i { width: 8px; height: 8px; border-radius: 50%; background: var(--tx3); }
+.livelink.busy i { background: var(--mark); animation: lvpulse 1.6s ease-in-out infinite; }
+.livelink.on.busy i { background: #111; }
+.livelink.stale i { background: var(--red); animation: none; }
+@keyframes lvpulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .livelink.busy i, .lvstage.now .dot { animation: none !important; } }
+body.sets.onlive #flagc, body.sets.onlive #setline { visibility: hidden; }
+
+#v-live { padding: 0 28px 80px; max-width: 1920px; }
+.lv h2 { font-size: 26px; font-weight: 700; font-stretch: 112%; letter-spacing: -.01em; margin: 0; }
+.lv h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; color: var(--tx); }
+.lv h3 span { font-weight: 400; color: var(--tx3); margin-left: 8px; }
+.lv p { margin: 0; }
+.lv .num { font-variant-numeric: tabular-nums; }
+.lv .dim { color: var(--tx3); }
+.lv a.lnk { color: var(--tx2); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+.lv a.lnk:hover { color: var(--tx); }
+
+/* now: the one sentence */
+.lv { display: flex; flex-direction: column; } .lv > * { order: 2; } .lv > .lvnow { order: 1; } .lv.trainfirst > #lv-train { order: 2; margin-top: 0; border-top: 0; } .lv.trainfirst > #lv-run { order: 3; margin-top: 44px; border-top: 1px solid var(--line); }
+.lvnow { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 40px; align-items: start; padding: 30px 0 22px; border-bottom: 1px solid var(--line); }
+.lvsay h1 { font-size: 40px; line-height: 1.08; font-weight: 700; font-stretch: 108%; letter-spacing: -.015em; margin: 0; max-width: 30ch; text-wrap: balance; }
+.lvsay .sub { font-size: 17px; color: var(--tx2); margin-top: 10px; max-width: 76ch; }
+.lvwhen { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 14px; color: var(--tx3); flex-wrap: wrap; }
+.lvwhen b { color: var(--tx2); font-weight: 500; }
+.lvmark { display: inline-flex; align-items: center; gap: 7px; height: 24px; padding: 0 9px; font-size: 13px; font-weight: 600; border-radius: 2px; background: var(--bg3); color: var(--tx2); }
+.lvmark.stale, .lvmark.down { background: var(--red); color: #111; }
+.lvpick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 14px; font-size: 13.5px; color: var(--tx3); } .lvpick:empty { display: none; } .lvpick span { margin-right: 6px; }
+.lvpick button { font: inherit; color: var(--tx2); background: var(--bg3); border: 0; border-radius: 2px; padding: 4px 10px; cursor: pointer; } .lvpick button:hover { color: var(--tx); } .lvpick button.on { background: var(--mark); color: #111; font-weight: 600; }
+.lvpick button:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+.lvmark.fake { background: #111; color: var(--mark); border: 1px dashed var(--mark); }
+.lvmoney { font-size: 13.5px; color: var(--tx2); display: grid; gap: 5px; padding-bottom: 2px; }
+.lvmoney .big { font-size: 22px; font-weight: 600; color: var(--tx); font-variant-numeric: tabular-nums; }
+.lvmoney .row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; border-top: 1px solid var(--line); padding-top: 6px; } .lvmoney .row span:first-child { white-space: nowrap; color: var(--tx3); }
+.lvmoney .row span:last-child { color: var(--tx); font-variant-numeric: tabular-nums; text-align: right; }
+.lvmeter { position: relative; height: 10px; background: var(--bg3); border-radius: 1px; margin: 4px 0 2px; }
+.lvmeter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--tx); border-radius: 1px; min-width: 2px; }
+.lvmeter.near i { background: var(--mark); } .lvmeter.over i { background: var(--red); }
+.lvmeter u { position: absolute; right: 0; top: -4px; bottom: -4px; width: 2px; background: var(--red); }
+
+.lvsec { padding-top: 34px; }
+.lvhead { display: flex; align-items: baseline; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.lvhead p { color: var(--tx3); font-size: 14px; }
+
+/* the stage line */
+.lvstages { display: grid; grid-template-columns: minmax(120px, .7fr) 3fr 4fr minmax(120px, .7fr); gap: 3px; }
+.lvstage { background: var(--bg2); padding: 12px 14px 0; display: grid; grid-template-rows: auto 1fr auto; min-height: 92px; }
+.lvstage .name { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--tx3); }
+.lvstage .dot { width: 9px; height: 9px; background: var(--line2); }
+.lvstage.done .name { color: var(--tx2); } .lvstage.done .dot { background: var(--tx2); }
+.lvstage.now { background: var(--bg3); } .lvstage.now .name { color: var(--tx); } .lvstage.now .dot { background: var(--mark); animation: lvpulse 1.6s ease-in-out infinite; }
+.lvstage .cnt { font-size: 14px; color: var(--tx3); margin-top: 6px; }
+.lvstage .cnt b { font-size: 22px; font-weight: 600; color: var(--tx); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.lvstage.todo .cnt b { color: var(--tx3); }
+.lvstage .bar { height: 5px; background: var(--bg4); margin: 10px -14px 0; position: relative; }
+.lvstage .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--tx2); transition: width .6s ease; }
+.lvstage.now .bar i { background: var(--mark); }
+
+/* newest pictures */
+.lvpics { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 34px; margin-top: 30px; align-items: start; }
+.lvgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--pw) * var(--n) + 2px), 1fr)); gap: 14px 10px; }
+#lv-builds { --pw: 112px; --n: 2; } #lv-photos { --pw: 70px; --n: 3; }
+.lvt { display: block; color: inherit; cursor: pointer; min-width: 0; }
+.lvt .pp { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; background: var(--film); }
+.lvt .pp img, .lvt .pp span { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; background: var(--bg2); }
+.lvt .pp span { display: grid; place-items: center; font-size: 12px; color: var(--tx3); text-align: center; padding: 6px; }
+.lvt:hover .pp { outline: 2px solid var(--tx); outline-offset: 1px; }
+.lvt .cap { display: flex; gap: 8px; align-items: baseline; margin-top: 5px; font-size: 13px; color: var(--tx3); white-space: nowrap; overflow: hidden; }
+.lvt .cap b { color: var(--tx); font-weight: 600; font-variant-numeric: tabular-nums; }
+.lvt .cap em { font-style: normal; margin-left: auto; }
+.lvt.fresh .pp { outline: 2px solid var(--mark); outline-offset: 1px; }
+.lvempty { border: 1px dashed var(--line2); padding: 22px 20px; color: var(--tx3); font-size: 14.5px; line-height: 1.5; max-width: 60ch; }
+.lvempty b { color: var(--tx2); font-weight: 600; display: block; margin-bottom: 4px; }
+.lvheld { font-size: 13px; color: var(--tx3); margin-top: 10px; }
+
+/* blocks and the side strip */
+.lvcols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; margin-top: 34px; align-items: start; }
+.lvtab { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.lvtab th { text-align: left; font-weight: 500; color: var(--tx3); font-size: 13px; padding: 0 14px 7px 0; border-bottom: 1px solid var(--line2); white-space: nowrap; }
+.lvtab td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); vertical-align: middle; color: var(--tx2); }
+.lvtab td:first-child { color: var(--tx); font-weight: 600; white-space: nowrap; }
+.lvtab td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lvtab tr.tot td { border-bottom: 0; color: var(--tx); }
+.lvbar { display: grid; grid-template-columns: minmax(60px, 1fr) auto; gap: 10px; align-items: center; }
+.lvbar .t { height: 6px; background: var(--bg3); position: relative; }
+.lvbar .t i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--tx2); min-width: 0; transition: width .6s ease; }
+.lvbar.now .t i { background: var(--mark); }
+.lvbar .v { font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 118px; text-align: right; }
+.lvbar .v b { color: var(--tx); font-weight: 600; }
+.lvbar .v .u { display: block; font-size: 12.5px; color: var(--tx3); line-height: 1.2; }
+.lvtab td:last-child { padding-right: 0; }
+.lvside { display: grid; gap: 22px; font-size: 14.5px; color: var(--tx2); }
+.lvside dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; }
+.lvside dt { color: var(--tx3); } .lvside dd { margin: 0; color: var(--tx); font-variant-numeric: tabular-nums; text-align: right; }
+.lvside .why { display: grid; grid-template-columns: 1fr 70px auto; gap: 6px 10px; align-items: center; margin-top: 8px; }
+.lvside .why .t { height: 6px; background: var(--bg3); position: relative; } .lvside .why .t i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--tx2); }
+.lvside .why b { font-variant-numeric: tabular-nums; color: var(--tx); font-weight: 600; text-align: right; }
+.lvside p.note { color: var(--tx3); font-size: 13.5px; line-height: 1.45; }
+
+/* the log */
+.lvlog { margin-top: 34px; max-width: 1100px; }
+.lvlogh { display: flex; align-items: baseline; gap: 16px; }
+.lvlog ol { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line2); max-height: 420px; overflow: auto; }
+.lvlog li { display: grid; grid-template-columns: 58px 62px 128px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--tx2); align-items: baseline; }
+.lvlog li time { color: var(--tx3); font-variant-numeric: tabular-nums; }
+.lvlog li .who, .lvlog li .blk { color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lvlog li.problem { color: var(--tx); } .lvlog li.problem .note::before { content: 'Problem'; background: var(--red); color: #111; font-weight: 600; font-size: 12px; padding: 1px 6px; border-radius: 1px; margin-right: 8px; }
+.lvlog li.milestone .note { color: var(--tx); } .lvlog li .note em { font-style: normal; color: var(--tx3); margin-left: 6px; white-space: nowrap; }
+.lvleg .lvtoggle { margin-left: auto; cursor: pointer; }
+.lvtoggle { font-size: 13px; color: var(--tx3); text-decoration: underline; text-underline-offset: 3px; }
+.lvtoggle:hover { color: var(--tx); }
+
+/* a picture, large */
+#lvbox { position: fixed; inset: 0; background: rgba(0, 0, 0, .92); z-index: 60; display: grid; place-items: center; padding: 30px; }
+#lvbox[hidden] { display: none; }
+#lvbox .in { display: flex; gap: 6px; max-width: 100%; max-height: 100%; }
+#lvbox img { max-height: calc(100vh - 110px); max-width: 100%; min-width: 0; object-fit: contain; background: var(--film); }
+#lvbox .x { position: fixed; top: 16px; right: 22px; font-size: 14px; color: var(--tx2); }
+#lvbox .c { position: fixed; bottom: 18px; left: 0; right: 0; text-align: center; font-size: 14px; color: var(--tx2); }
+
+/* training */
+#lv-train { margin-top: 44px; border-top: 1px solid var(--line); }
+#lv-train.fake { border: 2px dashed var(--mark); padding: 0 22px 26px; margin-top: 44px; }
+/* a fake run says FAKE on every heading, every chart and every picture, so that no screenful and no cut-out is without it */
+#lv-train.fake .lvmx .rw > div::after, #lv-train.fake .lvchart::after { content: 'FAKE'; position: absolute; right: 4px; top: 4px; font-size: 10.5px; font-weight: 700; color: var(--mark); background: rgba(0, 0, 0, .78); border: 1px dashed var(--mark); padding: 0 4px; letter-spacing: .04em; pointer-events: none; z-index: 2; }
+#lv-train.fake .lvmx .rw > div.ph::after { right: 16px; }
+#lv-train.fake .lvchart::after { right: auto; left: 50%; transform: translateX(-50%); top: 0; }
+#lv-train.fake h3:not(:empty)::after { content: 'FAKE'; margin-left: 10px; font-size: 11.5px; font-weight: 700; color: var(--mark); border: 1px dashed var(--mark); padding: 0 5px; letter-spacing: .04em; vertical-align: 1px; }
+.lv h4 { font-size: 14.5px; font-weight: 600; margin: 0 0 4px; } .lv h4 span { font-weight: 400; color: var(--tx3); margin-left: 8px; }
+.lvtprog { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 34px; align-items: baseline; }
+.lvtprog .say { font-size: 17px; color: var(--tx2); } .lvtprog .say b { font-size: 26px; font-weight: 700; color: var(--tx); font-variant-numeric: tabular-nums; }
+.lvtprog dl { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 0; font-size: 14px; }
+.lvtprog dl div { display: flex; gap: 6px; white-space: nowrap; } .lvtprog dl dt { color: var(--tx3); } .lvtprog dl dd { margin: 0; color: var(--tx); font-variant-numeric: tabular-nums; }
+.lvtprog .t { grid-column: 1 / -1; height: 6px; background: var(--bg3); position: relative; } .lvtprog .t i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--mark); transition: width .6s ease; }
+.lvlearn { margin-top: 28px; } .lvlearnh { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; } .lvlearnh h3 { margin-bottom: 10px; }
+.lvmx { display: grid; gap: 3px; } .lvmx.scroll { overflow-x: auto; padding-bottom: 8px; }
+.lvmx .grp { font-size: 14px; font-weight: 600; color: var(--tx); padding: 14px 0 6px; border-bottom: 1px solid var(--line2); margin-bottom: 4px; }
+.lvmx .hd, .lvmx .rw { display: grid; grid-template-columns: calc(var(--cw) + 12px) repeat(var(--k), var(--cw)); gap: 3px; }
+.lvmx .hd span { font-size: 13px; color: var(--tx3); padding: 0 0 3px 1px; white-space: nowrap; font-variant-numeric: tabular-nums; } .lvmx .hd span.new { color: var(--mark); font-weight: 600; }
+.lvmx .rw > div { position: relative; background: var(--film); } .lvmx .rw > div.ph { padding-right: 12px; background: none; } .lvmx .rw > div.new { outline: 2px solid var(--mark); outline-offset: 0; z-index: 1; }
+.lvmx img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; } .lvmx a { display: block; cursor: pointer; } .lvmx a:hover img { opacity: .82; }
+.lvmx .no { display: grid; place-items: center; aspect-ratio: 3 / 4; font-size: 12px; color: var(--tx3); text-align: center; padding: 8px; background: var(--bg2); }
+.lvmx .ph b { position: absolute; left: 0; bottom: 0; background: rgba(0, 0, 0, .72); color: var(--tx); font-size: 12.5px; padding: 2px 6px; font-variant-numeric: tabular-nums; }
+.lvcharts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 34px; margin-top: 32px; align-items: start; }
+.lvmini { display: grid; gap: 14px; }
+.lvchart { position: relative; min-height: 40px; } .lvchart svg { display: block; max-width: 100%; }
+.lvchart .gr { stroke: #2e2e2e; stroke-width: 1; } .lvchart .ax { fill: var(--tx3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.lvchart .rf { stroke: #9a9a9a; stroke-width: 1.5; stroke-dasharray: 5 4; } .lvchart .rl { fill: var(--tx); font-size: 12px; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.lvchart .el { fill: var(--tx); font-size: 12.5px; font-variant-numeric: tabular-nums; } .lvchart .dt { stroke: var(--bg); stroke-width: 2; }
+.lvchart .xh { stroke: var(--tx3); stroke-width: 1; pointer-events: none; }
+.lvchart .tip { position: absolute; background: #0d0d0d; border: 1px solid var(--line2); padding: 7px 10px; font-size: 13px; color: var(--tx2); pointer-events: none; white-space: nowrap; z-index: 5; }
+.lvchart .tip .th { color: var(--tx3); margin-bottom: 3px; } .lvchart .tip div:not(.th) { display: flex; align-items: center; gap: 7px; }
+.lvchart .tip i { width: 9px; height: 9px; display: inline-block; } .lvchart .tip b { color: var(--tx); font-variant-numeric: tabular-nums; }
+.lvleg { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13.5px; color: var(--tx2); margin: 0 0 4px; } .lvleg i { display: inline-block; width: 14px; height: 3px; margin-right: 7px; vertical-align: middle; }
+.lvnochart { font-size: 14px; padding: 8px 0; }
+#lv-eval { margin-top: 32px; } .lvevals { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px 30px; margin-top: 12px; } .lvevals h4 span { display: block; margin: 2px 0 0; font-size: 13.5px; }
+.lvscroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); padding: 0 0 6px; } .lvscroll table { width: max-content; min-width: 100%; margin: 0; font-size: 14px; } .lvscroll th { white-space: normal; min-width: 96px; max-width: 170px; vertical-align: bottom; } .lvscroll th:first-child, .lvscroll td:first-child { position: sticky; left: 0; background: var(--bg); min-width: 60px; }
+/* is it learning: the loss large, three results beside it, every one with its sentence */
+#lv-lead { margin-top: 34px; } .lvleadg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 40px; margin-top: 12px; align-items: start; }
+.lvleadg .lvm { display: grid; grid-template-rows: auto auto auto; } .lvleadg .lvm h4 span { min-height: 2.9em; }
+.lvm { min-width: 0; } .lvm h4, .lvmini h4 { font-size: 15px; font-weight: 600; margin: 0 0 6px; color: var(--tx); } .lvm h4 span, .lvmini h4 span { display: block; margin: 2px 0 0; font-size: 13.5px; font-weight: 400; color: var(--tx2); font-variant-numeric: tabular-nums; }
+.lv p.what { display: grid; gap: 4px; margin-top: 6px; font-size: 13.5px; line-height: 1.45; color: var(--tx2); max-width: 86ch; } .lv p.what:empty { display: none; }
+.lvall { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 14px; } .lvall > summary { cursor: pointer; font-size: 15px; font-weight: 600; color: var(--tx); width: fit-content; } .lvall > summary span { font-weight: 400; color: var(--tx3); margin-left: 8px; } .lvall > summary:hover { color: var(--mark); }
+.lvall[open] > summary { margin-bottom: 18px; } .lvall .lvmini { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px 30px; }
+.lvnote { font-size: 14.5px; line-height: 1.5; color: var(--tx2); max-width: 110ch; margin: 0 0 14px !important; } .lvnote:empty { display: none; } .lvnote b { color: var(--tx); font-weight: 600; margin-right: 6px; }
+/* behind plan, no progress */
+.lvbehind { display: grid; gap: 4px; margin-top: 12px !important; font-size: 16px; color: var(--mark); max-width: 76ch; } .lvbehind:empty { display: none; }
+.lvlast { margin-top: 10px !important; font-size: 14.5px; line-height: 1.45; color: var(--tx3); max-width: 86ch; } .lvlast:empty { display: none; } .lvlast b { color: var(--tx2); font-weight: 600; margin-right: 6px; }
+.lvtab tr.def td { color: var(--tx3); } .lvtab tr.def td:first-child { font-weight: 400; }
+.lvnow.alarm .lvsay h1 { color: var(--red); max-width: 34ch; }
+.lvstage .cnt .end, .lvstage .cnt .stuck { display: block; margin-top: 3px; font-size: 13.5px; } .lvstage .cnt .stuck { color: var(--red); font-weight: 600; } .lvstage.stuck .dot { background: var(--red) !important; animation: none !important; }
+.lvmoney .part { display: grid; gap: 3px; border-top: 1px solid var(--line); padding-top: 6px; } .lvmoney .part .row { border-top: 0; padding-top: 0; } .lvmoney p.dim { font-size: 12.5px; line-height: 1.4; } .lvmoney b.num { color: var(--tx); font-weight: 600; }
+/* a sample without a picture says why, and opens like any other */
+.lvmx a.no.why, #lvsample .no.why { display: flex; flex-direction: column; justify-content: center; gap: 4px; text-align: left; padding: 8px; font-size: 11.5px; line-height: 1.3; color: var(--tx2); overflow: hidden; border: 1px solid var(--red); }
+.lvmx a.no.why b, #lvsample .no.why b { color: var(--red); font-size: 12.5px; } .lvmx a.no.why u { color: var(--tx3); text-underline-offset: 2px; margin-top: auto; } .lvmx a.no.why:hover { background: var(--bg3); } .lvmx a.no.why:hover u { color: var(--tx); }
+#lvsample .no.why { font-size: 14px; padding: 18px; gap: 8px; } #lvsample .no.why b { font-size: 16px; }
+.lvprob.plain li.problem span:last-child { color: var(--red); }
+.lvtcols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.lvprob { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line2); max-height: 300px; overflow: auto; }
+.lvprob li { display: grid; grid-template-columns: 52px 84px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--tx); border-left: 3px solid var(--red); padding-left: 10px; }
+.lvprob.plain li { border-left: 0; padding-left: 0; color: var(--tx2); } .lvprob.nostep li { grid-template-columns: 52px minmax(0, 1fr); } .lvprob.nostep li span:nth-child(2) { display: none; } .lvprob li time, .lvprob li span:nth-child(2) { color: var(--tx3); font-variant-numeric: tabular-nums; }
+#lvsample { position: fixed; inset: 0; background: rgba(0, 0, 0, .9); z-index: 60; display: grid; place-items: stretch; padding: 26px 34px; }
+#lvsample[hidden] { display: none; }
+#lvsample .in { background: var(--bg); border: 1px solid var(--line2); display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; max-width: 1700px; width: 100%; margin: 0 auto; }
+#lvsample header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 12px 18px; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--tx2); }
+#lvsample header b { color: var(--tx); font-size: 18px; } #lvsample nav { display: flex; gap: 20px; font-size: 14px; } #lvsample nav a { color: var(--tx2); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line2); } #lvsample nav a:hover { color: var(--tx); }
+#lvsample .bd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; min-height: 0; }
+#lvsample .pics { padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 6px; align-content: start; overflow: auto; }
+#lvsample figure { margin: 0; } #lvsample figure img { width: 100%; display: block; background: var(--film); } #lvsample figcaption { font-size: 13.5px; color: var(--tx2); padding: 6px 1px 0; }
+#lvsample .pics dl { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: 5px 18px; margin: 14px 0 0; font-size: 14.5px; } #lvsample dt { color: var(--tx3); } #lvsample dd { margin: 0; color: var(--tx); font-variant-numeric: tabular-nums; } #lvsample dd small { display: block; font-size: 12.5px; color: var(--tx3); max-width: 52ch; line-height: 1.4; margin-top: 2px; }
+#lvsample .tr { border-left: 1px solid var(--line); padding: 18px; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+#lvsample pre { margin: 0; overflow: auto; font-family: var(--mono); font-size: 13px; line-height: 1.5; color: var(--tx2); background: var(--film); padding: 14px; white-space: pre-wrap; word-break: break-word; }
+#lvsample .no { display: grid; place-items: center; aspect-ratio: 3 / 4; color: var(--tx3); background: var(--bg2); font-size: 13px; }
+
+@media (max-width: 1500px) {
+  .lvcharts { gap: 24px; } #lv-train.fake { padding: 0 16px 22px; } #lvsample { padding: 14px 16px; }
+  #v-live { padding: 0 20px 60px; }
+  .lvnow { grid-template-columns: minmax(0, 1fr) 350px; gap: 28px; padding: 22px 0 18px; }
+  .lvsay h1 { font-size: 31px; } .lvsay .sub { font-size: 15.5px; }
+  .lvcols { grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; }
+  .lvpics { gap: 24px; } #lv-builds { --pw: 92px; } #lv-photos { --pw: 58px; }
+  .lvsec { padding-top: 26px; } .lv h2 { font-size: 22px; }
+  .lvlog li { grid-template-columns: 52px 54px 110px minmax(0, 1fr); }
+}
+@media (max-width: 900px) { .lvnow, .lvcols, .lvpics { grid-template-columns: 1fr; } .lvstages { grid-template-columns: 1fr 1fr; } }

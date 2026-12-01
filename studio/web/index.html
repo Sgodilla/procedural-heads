@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chargen Studio</title>
+  <meta name="description" content="Turn a portrait into a 3D MetaHuman head on this computer, then animate it with your webcam." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27%3E%3Ccircle cx=%2710%27 cy=%2710%27 r=%274%27 fill=%27%236CC4FF%27/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://esm.sh/three@0.169.0",
+      "three/addons/": "https://esm.sh/three@0.169.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body class="intro">
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="topbar intro-rise" id="topbar" style="--k:0">
+    <span class="wordmark" aria-label="Chargen">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="10" cy="10" r="8.25" stroke="currentColor" stroke-width="1.5" opacity=".45" />
+        <circle cx="10" cy="10" r="3" fill="currentColor" />
+      </svg>
+      <span class="wm-text">Chargen</span>
+    </span>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" id="tab-studio" aria-controls="view-studio" aria-selected="true" tabindex="0" data-tab="studio">Studio</button>
+      <button role="tab" id="tab-lab" aria-controls="view-lab" aria-selected="false" tabindex="-1" data-tab="lab">Likeness Lab</button>
+      <span class="tab-underline" id="tab-underline" aria-hidden="true"></span>
+    </nav>
+    <div class="topbar-right">
+      <span class="status-chip" id="status-chip" title="Meshes, textures and fits stay on this computer"><i aria-hidden="true"></i>Local</span>
+      <button class="icon-btn" id="btn-cinema" aria-pressed="false" aria-label="Cinema mode (C)" title="Cinema mode (C)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 5.5V3h2.5M11.5 3H14v2.5M14 10.5V13h-2.5M4.5 13H2v-2.5" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================================================ STUDIO -->
+    <section class="view view-studio" id="view-studio" role="tabpanel" aria-labelledby="tab-studio" data-view="studio">
+      <p class="stage-status eyebrow" id="stage-status" aria-live="polite">Loading head</p>
+
+      <p class="toast glass" id="toast" role="status" aria-live="polite" hidden></p>
+
+      <div class="first-run intro-rise" id="first-run" style="--k:1" hidden>
+        <p class="eyebrow">Portrait to MetaHuman</p>
+        <h1 class="display-l">Your face, rebuilt as a MetaHuman.</h1>
+        <p class="body-copy">Drop a portrait anywhere on this page. The head is fitted on this computer in about 6 minutes, then your webcam can bring it to life.</p>
+        <div class="actions">
+          <input type="file" id="file-hero" class="sr-only" accept="image/*" />
+          <label for="file-hero" class="btn btn-primary btn-lg">Upload a portrait</label>
+          <button type="button" class="btn btn-ghost btn-lg" id="btn-demo">Try the demo head</button>
+        </div>
+      </div>
+
+      <aside class="create intro-rise" id="create" data-open="false" style="--k:1" aria-label="Heads" hidden>
+        <button type="button" class="create-chip glass" id="create-chip" aria-expanded="false" aria-controls="create-panel">
+          <span class="avatar" id="chip-avatar" aria-hidden="true"></span>
+          <span class="chip-text">
+            <span class="chip-label" id="chip-label">Demo · Barack Obama</span>
+            <span class="chip-sub" id="chip-sub">Change head</span>
+          </span>
+          <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+        </button>
+
+        <div class="create-panel glass" id="create-panel" hidden>
+          <div class="panel-head">
+            <h2 class="h2">Heads</h2>
+            <button type="button" class="icon-btn" id="create-close" aria-label="Close heads panel">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+            </button>
+          </div>
+
+          <div id="upload-zone">
+            <input type="file" id="file-front" class="sr-only" accept="image/*" />
+            <label for="file-front" class="btn btn-primary btn-block">Upload a portrait</label>
+            <p class="hint">Or drop a photo anywhere. Face the camera in even light.</p>
+          </div>
+
+          <div class="build" id="build" hidden>
+            <div class="build-head">
+              <figure class="thumb-card" id="thumb-card"><img id="build-thumb" alt="Your portrait" /></figure>
+              <div>
+                <p class="eyebrow" id="build-eyebrow">Building</p>
+                <p class="h2" id="build-title">Your head</p>
+                <p class="ro-s muted" id="build-elapsed">0:00</p>
+              </div>
+            </div>
+            <ol class="steps" id="build-steps" aria-live="polite">
+              <li data-step="detect" data-state="pending">
+                <span class="step-dot" aria-hidden="true"></span>
+                <div><div class="step-row"><span class="step-name">Detect face</span><span class="ro-s step-time"></span></div>
+                <div class="step-line"><i></i></div><p class="step-msg ro-s"></p></div>
+              </li>
+              <li data-step="fit" data-state="pending">
+                <span class="step-dot" aria-hidden="true"></span>
+                <div><div class="step-row"><span class="step-name">Fit shape</span><span class="ro-s step-time"></span></div>
+                <div class="step-line"><i></i></div><p class="step-msg ro-s"></p></div>
+              </li>
+              <li data-step="paint" data-state="pending">
+                <span class="step-dot" aria-hidden="true"></span>
+                <div><div class="step-row"><span class="step-name">Paint skin from the photo</span><span class="ro-s step-time"></span></div>
+                <div class="step-line"><i></i></div><p class="step-msg ro-s"></p></div>
+              </li>
+              <li data-step="hair" data-state="pending">
+                <span class="step-dot" aria-hidden="true"></span>
+                <div><div class="step-row"><span class="step-name">Hair, brows &amp; eye colour</span><span class="ro-s step-time"></span></div>
+                <div class="step-line"><i></i></div><p class="step-msg ro-s"></p></div>
+              </li>
+            </ol>
+            <div class="build-error" id="build-error" role="alert" hidden>
+              <p class="err-msg" id="build-error-msg"></p>
+              <button type="button" class="btn btn-ghost" id="btn-retry-photo">Try another photo</button>
+            </div>
+            <div class="side-offer" id="side-offer" hidden>
+              <input type="file" id="file-side" class="sr-only" accept="image/*" />
+              <label for="file-side" class="btn btn-ghost btn-block">Add a side view (sharper nose and ears)</label>
+            </div>
+          </div>
+
+          <div class="showing" id="showing">
+            <div class="divider"></div>
+            <fieldset class="subjects" id="subjects">
+              <legend class="eyebrow">Showing</legend>
+              <label class="subject"><input type="radio" name="subject" value="demo" checked /><span>Demo · Barack Obama</span></label>
+              <label class="subject" id="subject-custom" hidden><input type="radio" name="subject" value="custom" /><span>Your portrait</span></label>
+              <label class="subject"><input type="radio" name="subject" value="mean" /><span>Average head</span></label>
+              <details class="details details-sm">
+                <summary>Earlier fits</summary>
+                <div class="details-body subjects-old">
+                  <label class="subject"><input type="radio" name="subject" value="obama_new" /><span>Earlier DNA-slider fit</span></label>
+                  <label class="subject"><input type="radio" name="subject" value="obama_old" /><span>Round A fit</span></label>
+                </div>
+              </details>
+            </fieldset>
+          </div>
+        </div>
+      </aside>
+
+      <div class="dock glass intro-rise" id="dock" role="toolbar" aria-label="Head controls" style="--k:2" hidden>
+        <button type="button" class="dock-btn dock-menu" id="btn-expr" aria-haspopup="dialog" aria-expanded="false" aria-controls="expr-pop">
+          <span class="dm-label">Expression</span><span class="dm-value" id="expr-value">Neutral</span>
+          <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg>
+        </button>
+        <button type="button" class="dock-btn dock-menu" id="btn-look" aria-haspopup="dialog" aria-expanded="false" aria-controls="look-pop">
+          <span class="dm-value">Look</span>
+          <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg>
+        </button>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button type="button" class="dock-btn mirror" id="btn-mirror" aria-pressed="false">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="4" width="9" height="8" rx="2" /><path d="M10.5 7l4-2v6l-4-2" /></svg>
+          <span id="mirror-label">Mirror me</span>
+        </button>
+        <button type="button" class="dock-btn dock-icon" id="btn-reset" aria-label="Reset view" title="Reset view">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.2h2.2" /></svg>
+        </button>
+      </div>
+
+      <div class="popover popover-sm glass" id="expr-pop" role="dialog" aria-label="Expression" hidden>
+        <div class="menu-list" role="radiogroup" aria-label="Expression" id="expr">
+          <button type="button" role="radio" aria-checked="true" data-preset="neutral">Neutral</button>
+          <button type="button" role="radio" aria-checked="false" data-preset="smile">Smile</button>
+          <button type="button" role="radio" aria-checked="false" data-preset="surprise">Surprise</button>
+          <button type="button" role="radio" aria-checked="false" data-preset="wink">Wink</button>
+          <button type="button" role="radio" aria-checked="false" data-preset="angry">Intense</button>
+          <button type="button" role="radio" aria-checked="false" data-preset="speak">Speak</button>
+        </div>
+        <p class="why pop-note" id="expr-note" hidden>The webcam is driving the face. Stop mirroring to pick a preset.</p>
+      </div>
+
+      <div class="popover glass" id="look-pop" role="dialog" aria-label="Look" hidden>
+        <div class="pop-row">
+          <span class="row-label" id="lbl-render">Render</span>
+          <div class="seg" role="radiogroup" aria-labelledby="lbl-render" data-opt="shader">
+            <button type="button" role="radio" aria-checked="true" data-v="photoreal">Photo</button>
+            <button type="button" role="radio" aria-checked="false" data-v="holo">Holo</button>
+            <button type="button" role="radio" aria-checked="false" data-v="wire">Wire</button>
+            <button type="button" role="radio" aria-checked="false" data-v="clay">Clay</button>
+          </div>
+        </div>
+        <div class="pop-row mat-row">
+          <span class="row-label" id="lbl-hair">Hair</span>
+          <div class="seg" role="radiogroup" aria-labelledby="lbl-hair" data-opt="hair">
+            <button type="button" role="radio" aria-checked="true" data-v="auto">From photo</button>
+            <button type="button" role="radio" aria-checked="false" data-v="obama_fade">Fade</button>
+            <button type="button" role="radio" aria-checked="false" data-v="fade_4c">Full</button>
+            <button type="button" role="radio" aria-checked="false" data-v="none">None</button>
+          </div>
+        </div>
+        <div class="pop-row">
+          <span class="row-label" id="lbl-light">Light</span>
+          <div class="seg" role="radiogroup" aria-labelledby="lbl-light" data-opt="light">
+            <button type="button" role="radio" aria-checked="true" data-v="studio">Studio</button>
+            <button type="button" role="radio" aria-checked="false" data-v="rim">Neural</button>
+            <button type="button" role="radio" aria-checked="false" data-v="dramatic">Drama</button>
+          </div>
+        </div>
+        <div class="pop-row mat-row">
+          <span class="row-label" id="lbl-tone">Skin</span>
+          <div class="swatches" role="radiogroup" aria-labelledby="lbl-tone" data-opt="tone">
+            <button type="button" class="swatch swatch-photo" role="radio" aria-checked="false" data-v="photo" aria-label="From the photo" title="Painted from the photo">Photo</button>
+            <button type="button" class="swatch" role="radio" aria-checked="false" data-v="s0" style="--c:#e6bda1" aria-label="Light"></button>
+            <button type="button" class="swatch" role="radio" aria-checked="false" data-v="s1" style="--c:#cc9672" aria-label="Medium"></button>
+            <button type="button" class="swatch" role="radio" aria-checked="false" data-v="s2" style="--c:#966242" aria-label="Tan"></button>
+            <button type="button" class="swatch" role="radio" aria-checked="false" data-v="s3" style="--c:#5a3724" aria-label="Deep"></button>
+          </div>
+        </div>
+        <div class="pop-row mat-row">
+          <span class="row-label" id="lbl-eyes">Eyes</span>
+          <div class="swatches" role="radiogroup" aria-labelledby="lbl-eyes" data-opt="eye">
+            <button type="button" class="swatch" role="radio" aria-checked="true" data-v="dark_brown" style="--c:#26160e" aria-label="Dark brown"></button>
+            <button type="button" class="swatch" role="radio" aria-checked="false" data-v="brown" style="--c:#633c1f" aria-label="Brown"></button>
+            <button type="button" class="swatch" role="radio" aria-checked="false" data-v="hazel" style="--c:#7a6f36" aria-label="Hazel"></button>
+            <button type="button" class="swatch" role="radio" aria-checked="false" data-v="blue" style="--c:#4b7ea1" aria-label="Blue"></button>
+          </div>
+        </div>
+        <div class="pop-row mat-row">
+          <label class="row-label" for="skin-select">Pores</label>
+          <select id="skin-select" class="select">
+            <option value="3" selected>Mature, clean</option>
+            <option value="66">Warm, smooth</option>
+            <option value="75">Light freckles</option>
+            <option value="14">Defined lines</option>
+            <option value="62">Balanced</option>
+            <option value="115">Natural</option>
+          </select>
+        </div>
+        <p class="why pop-note" id="look-note" hidden>Hair, skin and eyes show in Photo mode only.</p>
+        <div class="pop-row">
+          <span class="row-label" id="lbl-motion">Camera</span>
+          <div class="seg" role="radiogroup" aria-labelledby="lbl-motion" data-opt="motion">
+            <button type="button" role="radio" aria-checked="true" data-v="still">Still</button>
+            <button type="button" role="radio" aria-checked="false" data-v="orbit">Orbit slowly</button>
+          </div>
+        </div>
+        <div class="pop-row">
+          <span class="row-label">Fine-tune</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-channels" aria-expanded="false" aria-controls="channels">All 51 channels</button>
+        </div>
+      </div>
+
+      <aside class="drawer glass" id="channels" aria-labelledby="channels-title" hidden>
+        <div class="drawer-head">
+          <h2 class="h2" id="channels-title">All channels</h2>
+          <div class="actions-inline">
+            <button type="button" class="btn btn-ghost btn-sm" id="channels-reset">Reset</button>
+            <button type="button" class="icon-btn" id="channels-close" aria-label="Close channels">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+            </button>
+          </div>
+        </div>
+        <p class="why drawer-sub">Drag to add to the expression. The light fill shows what is live now.</p>
+        <div class="chan-list" id="chan-list"></div>
+      </aside>
+
+      <section class="pip glass" id="pip" aria-label="Webcam tracking" hidden>
+        <div class="pip-video mirrored" id="pip-video">
+          <video id="cam-video" autoplay playsinline muted></video>
+          <canvas id="cam-overlay"></canvas>
+          <svg class="calib-ring" id="calib-ring" viewBox="0 0 80 80" aria-hidden="true" hidden>
+            <circle class="track" cx="40" cy="40" r="34" />
+            <circle class="fill" id="calib-fill" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="213.6" />
+          </svg>
+          <p class="calib-label eyebrow" id="calib-label" hidden>Hold a neutral face</p>
+          <span class="pip-chip" id="pip-chip" data-state="starting"><i aria-hidden="true"></i><span id="pip-chip-text">Starting camera</span></span>
+          <button type="button" class="pip-menu-btn" id="pip-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="pip-menu" aria-label="Webcam options">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.2" /><circle cx="8" cy="8" r="1.2" /><circle cx="12.5" cy="8" r="1.2" /></svg>
+          </button>
+          <div class="pip-error" id="pip-error" role="alert" hidden>
+            <p id="pip-error-msg"></p>
+            <div class="row">
+              <button type="button" class="btn btn-ghost btn-sm" id="pip-retry">Try again</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pip-close">Close</button>
+            </div>
+          </div>
+        </div>
+        <div class="pip-menu glass" id="pip-menu" role="menu" aria-label="Webcam options" hidden>
+          <button type="button" role="menuitemcheckbox" aria-checked="true" id="opt-pose">Follow head pose</button>
+          <button type="button" role="menuitemcheckbox" aria-checked="true" id="opt-mirror">Mirror</button>
+          <button type="button" role="menuitem" id="opt-channels">All channels</button>
+          <button type="button" role="menuitem" id="opt-stop">Stop camera</button>
+        </div>
+        <ol class="pip-top" id="pip-top" aria-label="Most active channels"></ol>
+        <p class="pip-empty why" id="pip-empty" hidden>No face in view</p>
+        <div class="pip-foot">
+          <span class="ro-s" id="pip-pose">Yaw 0° · Pitch 0°</span>
+          <button type="button" class="link-btn" id="pip-all">All channels</button>
+        </div>
+      </section>
+
+      <button type="button" class="cinema-exit glass" id="cinema-exit" hidden>Exit cinema · Esc</button>
+    </section>
+
+    <!-- ============================================================ LAB -->
+    <section class="view view-scroll" id="view-lab" role="tabpanel" aria-labelledby="tab-lab" data-view="lab" hidden>
+      <div class="page">
+        <header class="band lab-hero stagger" style="--i:0">
+          <p class="eyebrow">Likeness Lab · Demo · Barack Obama</p>
+          <h1 class="display-xl">Compare the photo and the render</h1>
+          <p class="body-copy">Drag across the face to compare. Both sides are aligned at the eyes. The head was built from the front photo only. The three-quarter photo was not used to build it: only the render's pose and expression were matched to it.<span class="kbd-only"> Hold Space to flick between them.</span></p>
+        </header>
+
+        <section class="band lab-main stagger" style="--i:1" aria-label="Comparison">
+          <div class="lab-col">
+            <div class="lab-tools">
+              <div class="seg" role="radiogroup" aria-label="View" id="lab-view">
+                <button type="button" role="radio" aria-checked="true" data-v="front">Front</button>
+                <button type="button" role="radio" aria-checked="false" data-v="3q">¾ · unseen photo</button>
+              </div>
+              <div class="seg" role="radiogroup" aria-label="Render" id="lab-fit">
+                <button type="button" role="radio" aria-checked="true" data-v="textured">Textured</button>
+                <button type="button" role="radio" aria-checked="false" data-v="clay">Clay</button>
+              </div>
+              <button type="button" class="toggle" aria-pressed="false" id="lab-landmarks">Points the fit was matched to</button>
+              <button type="button" class="toggle" aria-pressed="false" id="lab-sheet">Contact sheet</button>
+            </div>
+            <div class="lab-stage" id="lab-stage" tabindex="0" role="slider" aria-label="Photo to render comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% photo">
+              <canvas id="lab-canvas"></canvas>
+              <span class="stage-tag left eyebrow" id="lab-tag-left">Photo · used for the fit</span>
+              <span class="stage-tag right eyebrow">Render</span>
+              <div class="wipe" id="lab-wipe" aria-hidden="true">
+                <span class="wipe-line"></span>
+                <span class="wipe-handle"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4L2 8l4 4M10 4l4 4-4 4" /></svg></span>
+              </div>
+              <p class="stage-mode eyebrow" id="lab-mode" aria-live="polite" hidden></p>
+            </div>
+            <div class="lab-foot">
+              <button type="button" class="btn btn-ghost" id="lab-open-studio">Open the head in Studio</button>
+            </div>
+          </div>
+          <aside class="readouts" aria-label="Likeness readouts">
+            <div class="readout readout-hero">
+              <span class="eyebrow">Face-recognition likeness</span>
+              <span class="ro-l" id="lab-r1">0.340</span>
+              <span class="why lead">The render posed like the three-quarter photo, against that photo. Most of this score comes from skin painted from the front photo; the 3D shape alone scores below zero. About 0.35 is where this face-recognition model starts to call two faces the same person, so this render is below that line.</span>
+              <ol class="scale" id="lab-scale" aria-label="ArcFace cosine similarity, higher is more alike"></ol>
+              <span class="why">Measured offline on the public-domain demo pair: the 2012 portrait (the input) and a second 2012 photo of him (not used to build the head). Not a held-out test: Obama was the example this script was developed on. ArcFace cosine (insightface buffalo_l, BGR input); 1 is the same image. Scores are cut to three decimals, never rounded up.</span>
+            </div>
+            <div class="readout">
+              <span class="eyebrow">Moved from average head</span>
+              <span class="ro-m" id="lab-r2">--</span>
+              <span class="why" id="lab-r2-why"></span>
+            </div>
+            <div class="readout readout-minor">
+              <span class="eyebrow">Fit to photo landmarks</span>
+              <span class="ro-m" id="lab-r3">--</span>
+              <span class="why" id="lab-r3-why">Matches 2D points only; not a likeness score.</span>
+            </div>
+          </aside>
+        </section>
+
+        <section class="band timeline stagger" style="--i:2" aria-labelledby="lab-tl-title">
+          <h2 class="eyebrow band-title" id="lab-tl-title">What happens next</h2>
+          <div class="tstep now">
+            <p class="eyebrow">01 · Now</p>
+            <h3 class="h2">One photo, one head</h3>
+            <p class="body-copy" id="lab-now-line">Each portrait is fitted in about 6 minutes on this laptop.</p>
+            <details class="details"><summary>Details</summary><div class="details-body">
+              <ul class="detail-list">
+                <li><strong>Fit:</strong> 200 shape modes of the MetaHuman head space matched to the photo's face points; skin painted from the photo; hair style, hair and brow colour and iris picked by rules from the photo.</li>
+                <li><strong>Earlier fits:</strong> the earlier DNA-slider fit moved the DNA sliders and Round A blended about 20 presets; both wore library skin. Their face-recognition scores were measured against a photo that is not public, so they are not shown here.</li>
+                <li><strong>Why Round A collapsed:</strong> blending 3–5 presets pulled strong bone structure back to an average head.</li>
+                <li><strong>Missing signal:</strong> 2D face landmarks stop at the brows, so forehead height and ear shape were unconstrained.</li>
+                <li><strong>Mesh bias:</strong> teeth and mouth points were over-weighted, diluting the nose, brow and jaw.</li>
+              </ul>
+            </div></details>
+          </div>
+          <div class="tstep">
+            <p class="eyebrow">02 · Next: more varied faces</p>
+            <h3 class="h2">Many more faces</h3>
+            <p class="body-copy">Render matched front and side views, so the model sees brow, nose and ear depth.</p>
+            <details class="details"><summary>Details</summary><div class="details-body">
+              <ul class="detail-list">
+                <li><strong>Sampling:</strong> wide single-preset anchors, regional patch swaps and whitened ±3.5σ draws across all 22 head patches.</li>
+                <li><strong>Pairs:</strong> neutral front + 3/4 + expression-decoupled views of each identity.</li>
+              </ul>
+            </div></details>
+          </div>
+          <div class="tstep">
+            <p class="eyebrow">03 · Training</p>
+            <h3 class="h2">Let it learn to see</h3>
+            <p class="body-copy">Unfreeze the top of the vision encoder so face shape reaches the head controls.</p>
+            <details class="details"><summary>Details</summary><div class="details-body">
+              <ul class="detail-list">
+                <li><strong>Adapters:</strong> LoRA r=32 on the top 4 vision layers and the projector, alongside the language model.</li>
+                <li><strong>Reason:</strong> Round A had 0 trainable vision weights, so training only rewired late language layers.</li>
+              </ul>
+            </div></details>
+          </div>
+          <div class="tstep">
+            <p class="eyebrow">04 · Held-out check</p>
+            <h3 class="h2">Test on strangers</h3>
+            <p class="body-copy">Score every model on 583 people it has never seen before making more data.</p>
+            <details class="details"><summary>Details</summary><div class="details-body">
+              <ul class="detail-list">
+                <li><strong>Split:</strong> 583-person held-out identity set plus seen-face reward metrics.</li>
+                <li><strong>Gate:</strong> no scale-up of data generation until the held-out score moves.</li>
+              </ul>
+            </div></details>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="dropzone" id="dropzone" hidden><p class="h1">Drop to build</p></div>
+
+  <dialog class="sheet" id="cam-sheet" aria-labelledby="cam-sheet-title">
+    <p class="eyebrow">Mirror me</p>
+    <h2 class="h1" id="cam-sheet-title">Your camera stays on this computer. Nothing is uploaded.</h2>
+    <p class="body-copy">Face tracking runs inside this browser. The head copies your expression and head turns.</p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="cam-allow">Allow camera</button>
+      <button type="button" class="btn btn-ghost" id="cam-cancel">Cancel</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic Data Explorer</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/sets.css">
+<link rel="stylesheet" href="/live.css">
+</head>
+<body class="sets">
+<header id="top">
+  <a class="brand" href="#/"><b>Synthetic Data Explorer</b><span id="setline">loading</span></a>
+  <a id="livelink" class="livelink" href="#/live" hidden><i></i>Live</a>
+  <div class="setsw" id="setsw" role="group" aria-label="Which set to show"></div>
+  <nav id="nav" aria-label="Views">
+    <a data-v="people">People</a>
+    <a data-v="person">One person</a>
+    <a data-v="varies">What varies</a>
+    <a data-v="traces">Traces</a>
+    <a data-v="model">Model</a>
+  </nav>
+  <a id="flagc" class="flagc" title="Show the people you flagged"></a>
+</header>
+<main>
+  <section id="v-people">
+    <aside id="facets" aria-label="Narrow the wall"></aside>
+    <div class="wallcol">
+      <div class="walltools" id="walltools">
+        <label class="search"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search people, hair, instructions" aria-label="Search"><kbd>/</kbd></label>
+        <span class="seg" id="wshow" role="group" aria-label="Which pictures each tile shows">
+          <button data-show="pair" title="Reference photo, and the head built from it">Photo and build</button>
+          <button data-show="refs" title="Every reference photo of the person: front, profile, from above or below, close-up">All photos</button>
+          <button data-show="built" title="Only the head the script built">Build only</button>
+        </span>
+        <span class="seg" id="wsize" role="group" aria-label="Tile size">
+          <button data-size="s" title="Small">S</button><button data-size="m" title="Medium">M</button><button data-size="l" title="Large">L</button><button data-size="xl" title="Extra large: for judging faces">XL</button>
+        </span>
+        <label class="wsort" id="wsortl" hidden>Order <select id="wsort" aria-label="Order of the wall"></select></label>
+        <span class="wcount" id="wcount"></span>
+        <p class="wkey" id="wkey"></p>
+      </div>
+      <div class="fchips" id="chips"></div>
+      <div class="rasum" id="rasum" hidden></div>
+      <div class="mixrow" id="mix" hidden></div>
+      <div class="wall" id="wall" role="list"></div>
+      <div class="empty" id="wempty" hidden></div>
+    </div>
+  </section>
+  <section id="v-person" hidden></section>
+  <section id="v-varies" hidden></section>
+  <section id="v-traces" hidden></section>
+  <section id="v-model" hidden></section>
+  <section id="v-live" hidden></section>
+</main>
+<div id="loupe" hidden role="dialog" aria-label="Pictures, large"></div>
+<div id="flagbox" hidden role="dialog" aria-label="Flag a defect"></div>
+<script src="/live.js"></script>
+<script src="/sets.js"></script>
+</body>
+</html>
