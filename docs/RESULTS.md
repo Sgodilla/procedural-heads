@@ -144,6 +144,15 @@ and the own-skin posed view's stored -0.0286 as -0.029.
   dark-brown iris texture (`studio/groom_pack.py`, `studio/server.py`). These are in the viewer only; no scored
   render uses them.
 
+## Light on real photos
+
+`measure.light` (`scene_server/measure/light.py`) undoes Blender's AgX tone curve before it fits the face's shading.
+This project's renders are AgX images, so on them the reading is close: on an AgX render with a true key-to-fill
+ratio of 3, it read 3.08. A camera JPEG has its own tone curve, and undoing AgX on it over-reads the contrast. On a
+synthetic face image that was not an AgX render, a true key-to-fill ratio of 5 read as 50 (the measure's cap), and
+the key's azimuth moved about 20 degrees to the side. So the light of a build made from a real photo is only roughly
+right. Both tests ran on 1 Dec 2026.
+
 ## Not done yet
 
 - Test-set score (583 held-out people drawn but never built).

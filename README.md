@@ -313,6 +313,8 @@ with the unit tests (see "Tests").
   numbers in its comments were measured on an earlier private version of that code.
 - Only SFT has been done. The model imitates a script; the RL stage that could let it improve on the script has not
   started.
+- The light measure is only roughly right on real photos: it undoes Blender's AgX tone curve, which over-reads the
+  contrast of a camera image (see [RESULTS.md](docs/RESULTS.md#light-on-real-photos)).
 
 ## Licence
 
