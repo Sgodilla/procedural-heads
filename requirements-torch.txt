@@ -1,0 +1,15 @@
+# The model stack of the full test run, as CPU builds (no test needs a GPU). It installs requirements.txt too:
+#   ~/venvs/ph/bin/pip install -r requirements-torch.txt
+# torch and torchvision are the "+cpu" builds from the PyTorch CPU index below (wheels for Linux x86-64; on macOS drop
+# "+cpu", since PyPI's macOS wheels are CPU builds). The other pins resolve from PyPI or from that index.
+# safetensors, psutil and regex are pinned dependencies of transformers, accelerate and peft; no test imports them.
+--extra-index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+torch==2.11.0+cpu
+torchvision==0.26.0+cpu
+transformers==5.22.1
+accelerate==1.15.0
+peft==0.21.2
+safetensors==0.8.0
+psutil==7.2.2
+regex==2026.9.29

@@ -1,0 +1,17 @@
+# What the unit tests need without torch, at the versions of the full test run. Use CPython 3.12 on Linux x86-64:
+#   python3.12 -m venv ~/venvs/ph && ~/venvs/ph/bin/pip install -r requirements.txt
+#   python3 run_tests.py --python ~/venvs/ph/bin/python
+# numpy is pinned exactly: the face authority (scene_server/backend.py, AUTHORITY_PIN) refuses any other numpy build
+# (and any Python other than 3.12), and its tests expect the pinned build. The PyPI Linux wheel of numpy 2.5.4 carries
+# the pinned OpenBLAS (0.3.34.106.0).
+# jinja2 and tokenizers render and count the LFM3 chat template; those tests also need the LFM3 tokenizer files
+# ($CHARGEN_LFM3_MODEL, see the README) and skip without them. huggingface_hub (a dependency of tokenizers, with
+# pyyaml) gives the `hf download` command that fetches those files.
+# The model tests need requirements-torch.txt as well. scipy is not needed by any test.
+numpy==2.5.4
+pillow==13.0.0
+jinja2==3.1.6
+markupsafe==3.0.4
+tokenizers==0.23.3
+huggingface_hub==2.4.0
+pyyaml==6.0.3
